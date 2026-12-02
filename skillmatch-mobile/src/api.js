@@ -29,11 +29,13 @@ export async function request(path, options = {}) {
     }
     return data;
   } catch (error) {
-    if (error.name === 'AbortError') {
-      throw new Error('Waktu tunggu habis. Periksa data sebelum mengulang.');
+    if (error.name === 'AbortError' || /fetch request has been canceled/i.test(error.message || '')) {
+      const e = new Error('Koneksi ke API melewati batas waktu. Periksa alamat server dan koneksi Wi-Fi.');
+      e.jaringan = true;
+      throw e;
     }
-    if (error.message === 'Network request failed') {
-      const e = new Error('Tidak dapat terhubung ke server. Periksa koneksi internet.');
+    if (/network request failed|fetch failed/i.test(error.message || '')) {
+      const e = new Error('Tidak dapat menghubungi API. Pastikan server aktif dan HP serta komputer berada di Wi-Fi yang sama.');
       e.jaringan = true;
       throw e;
     }

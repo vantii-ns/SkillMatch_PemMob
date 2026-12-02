@@ -163,9 +163,12 @@ export default function Navigasi() {
       ref={navigationRef}
       onReady={() => {
         notifikasiNavRef.navigate = (name, params) => {
-          if (navigationRef.isReady()) {
-            navigationRef.navigate(name, params);
+          if (!navigationRef.isReady()) return;
+          if (name === 'Kotak') {
+            navigationRef.navigate('Utama', { screen: 'Kotak', params });
+            return;
           }
+          navigationRef.navigate(name, params);
         };
       }}
     >

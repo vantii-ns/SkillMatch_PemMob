@@ -407,7 +407,7 @@ export function PortofolioScreen({ navigation }) {
           </View>
         ) : (
           <View style={{ gap: 8 }}>
-            <Text style={s.redup}>Token akses Figma hanya dipakai sekali untuk verifikasi dan tidak disimpan di server.</Text>
+            <Text style={s.redup}>Token Figma hanya dipakai sekali dan tidak disimpan. Gunakan izin file_content:read dan pastikan akun token bisa membuka file.</Text>
             <TextInput
               style={s.input}
               value={tokenFigma}
@@ -415,6 +415,9 @@ export function PortofolioScreen({ navigation }) {
               placeholder="Personal Access Token Figma (figd_...)"
               placeholderTextColor="#8F817B"
               secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              spellCheck={false}
               editable={!busy}
             />
             <TextInput
@@ -429,7 +432,7 @@ export function PortofolioScreen({ navigation }) {
               title="Hubungkan Figma"
               onPress={() =>
                 jalankan(async () => {
-                  const arr = keysFigma.split(',').map((x) => { const m = x.trim().match(/figma\.com\/(?:file|design|proto|board)\/([a-zA-Z0-9]+)/); return m ? m[1] : x.trim(); }).filter(Boolean);
+                  const arr = keysFigma.split(',').map((x) => x.trim()).filter(Boolean);
                   await api.figmaHubungkan(tokenFigma.trim(), arr);
                   setTokenFigma('');
                   setKeysFigma('');

@@ -38,21 +38,41 @@ function ekstrakFigmaKey(input) {
   return m ? m[1] : input.trim();
 }
 
+function errorFileFigma(status) {
+  const pesan = {
+    401: 'Token Figma tidak valid atau sudah kedaluwarsa.',
+    403: 'Token tidak memiliki izin membaca file. Gunakan izin file_content:read dan pastikan akun token dapat membuka file.',
+    404: 'File Figma tidak ditemukan atau tidak dapat diakses akun pemilik token. Periksa URL dan izin berbagi file.',
+    429: 'Batas permintaan Figma tercapai. Tunggu sebentar lalu coba lagi.',
+  };
+  const statusHttp = [401, 403, 404, 429].includes(status) ? status : 502;
+  return new ErrorHttp(statusHttp, pesan[statusHttp] || 'Figma gagal memproses permintaan file.');
+}
+
 // Token pribadi dipakai sekali untuk verifikasi dan TIDAK disimpan (kebutuhan non-fungsional keamanan).
 export async function ambilFigma(token, fileKeys = []) {
   const h = { 'X-Figma-Token': token };
   const me = await ambil('https://api.figma.com/v1/me', h);
-  if (me.status === 401 || me.status === 403) throw new ErrorHttp(401, 'Token Figma tidak valid');
+  if (me.status === 401) throw new ErrorHttp(401, 'Token Figma tidak valid atau sudah kedaluwarsa.');
+  if (me.status === 403) throw new ErrorHttp(403, 'Token Figma tidak memiliki izin membaca profil akun.');
   if (!me.ok) throw new ErrorHttp(502, 'Gagal mengambil data Figma');
   const profil = await me.json();
 
   const files = [];
+  const gagal = [];
   for (const rawKey of fileKeys.slice(0, 10)) {
     const key = ekstrakFigmaKey(rawKey);
     const r = await ambil(`https://api.figma.com/v1/files/${encodeURIComponent(key)}?depth=1`, h);
-    if (!r.ok) continue;
+    if (!r.ok) {
+      gagal.push(r.status);
+      continue;
+    }
     const f = await r.json();
     files.push({ key, name: f.name, lastModified: f.lastModified, thumbnailUrl: f.thumbnailUrl });
+  }
+  if (fileKeys.length && !files.length) {
+    const status = [429, 401, 403, 404].find((s) => gagal.includes(s)) || gagal[0];
+    throw errorFileFigma(status);
   }
   return { external_id: String(profil.id || ''), username: profil.handle,
            ringkasan: { jumlah_proyek: files.length, files } };

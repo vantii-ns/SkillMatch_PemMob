@@ -114,6 +114,7 @@ Semua endpoint selain `/`, `/auth/register`, `/auth/login`, `/skills*` memerluka
 
 ## Keputusan desain
 - **Verifikasi skill (US-11):** skill pemrograman `terverifikasi` bila bahasanya ada di repo GitHub; skill desain bila ada file Figma yang bisa diakses. Dihitung ulang tiap connect/sinkron/putus/ubah skill.
+- **Figma:** gunakan Personal Access Token dengan izin `file_content:read`; akun pemilik token harus memiliki akses ke file. Token hanya dipakai saat verifikasi, tidak disimpan, dan respons menjelaskan jika izin/file ditolak.
 - **Bukti kepemilikan GitHub:** kode dari `/portofolio/github/challenge` ditaruh di bio GitHub sehingga akun orang lain tidak bisa diklaim.
 - **Keamanan:** password bcrypt, token Figma dipakai sekali dan **tidak disimpan**, email tidak tampil di profil publik, helmet + rate limit.
 - **Offline (6.3):** cache & sinkronisasi saat koneksi pulih ada di aplikasi Expo (AsyncStorage/Context). Notifikasi dan chat memakai polling.
