@@ -1,7 +1,7 @@
 import { ErrorHttp } from '../utils/http.js';
 
 async function ambil(url, headers = {}) {
-  try { return await fetch(url, { headers, signal: AbortSignal.timeout(10000) }); }
+  try { return await fetch(url, { headers, signal: AbortSignal.timeout(15000) }); }
   catch { throw new ErrorHttp(504, 'Layanan eksternal tidak merespons (waktu tunggu habis atau jaringan bermasalah)'); }
 }
 
@@ -34,8 +34,9 @@ export async function ambilGithub(username) {
 // ---------- Figma API ----------
 // Ekstrak file key dari URL Figma atau kembalikan string aslinya jika sudah berupa key
 function ekstrakFigmaKey(input) {
-  const m = input.match(/figma\.com\/(?:file|design|proto|board)\/([a-zA-Z0-9]+)/);
-  return m ? m[1] : input.trim();
+  const clean = input.trim();
+  const m = clean.match(/figma\.com\/(?:file|design|proto|board|slides|make|deck)\/([a-zA-Z0-9]+)/);
+  return m ? m[1] : clean;
 }
 
 function errorFileFigma(status) {
